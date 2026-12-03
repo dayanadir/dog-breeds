@@ -71,10 +71,63 @@
   .group-pill svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
   .group-pill .chev { color: var(--muted); }
   .group-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 15px; }
-  .group-pill select {
-    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px;
-    -webkit-appearance: none; appearance: none; cursor: pointer;
+  button.group-pill { margin: 0; text-align: start; transition: transform .08s, background .15s; }
+  button.group-pill:active { transform: scale(.98); background: var(--bg); }
+
+  /* ---------- group picker (bottom sheet) ---------- */
+  .sheet {
+    position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 88vh; max-height: 88svh;
+    padding: 0; border: 0; border-radius: 22px 22px 0 0;
+    background: var(--surface); color: var(--ink);
+    box-shadow: 0 -10px 40px -12px rgba(23,37,29,.35);
+    display: none; flex-direction: column; overflow: hidden;
   }
+  .sheet[open] { display: flex; animation: sheet-up .26s cubic-bezier(.2,.7,.2,1) both; }
+  .sheet::backdrop { background: rgba(23,37,29,.38); }
+  @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sheet[open] { animation: none; } }
+  .sheet-grip { width: 38px; height: 4px; border-radius: 4px; background: var(--line); margin: 8px auto 0; flex: none; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px 4px; flex: none; }
+  .sheet-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+  .sheet-close { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); display: grid; place-items: center; color: var(--muted); }
+  .sheet-close svg { width: 18px; height: 18px; }
+  .sheet-tools { display: flex; gap: 8px; padding: 6px 20px 10px; flex: none; border-bottom: 1px solid var(--line); }
+  .chip {
+    min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 14px; font-weight: 600; color: var(--accent-dark);
+  }
+  .chip:active { background: var(--tint); }
+  .chip:disabled { color: var(--muted); opacity: .5; cursor: default; }
+  .group-list { list-style: none; margin: 0; padding: 4px 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; flex: 1 1 auto; }
+  .group-opt {
+    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px;
+    border-radius: 12px; cursor: pointer; -webkit-user-select: none; user-select: none;
+  }
+  .group-opt:active { background: var(--bg); }
+  .group-opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .group-opt input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .group-opt .g-text { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+  .group-opt .g-num { display: block; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .group-opt .g-title { display: block; font-size: 16px; font-weight: 500; }
+  .group-opt .g-count {
+    flex: none; min-width: 32px; padding: 2px 8px; border-radius: 999px; text-align: center;
+    background: var(--bg); color: var(--muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .group-opt input:checked ~ .g-count { background: var(--tint); color: var(--accent-dark); }
+  .sheet-foot {
+    flex: none; padding: 12px 20px calc(var(--sab) + 14px); border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .sheet-summary { margin: 0; font-size: 15px; color: var(--muted); text-align: center; }
+  .sheet-summary b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sheet-summary.is-empty { color: #A3412F; font-weight: 500; }
+  .btn-apply {
+    width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+    background: var(--accent); color: #fff; font-weight: 600; font-size: 17px;
+    box-shadow: 0 10px 22px -12px rgba(46,107,78,.7); transition: background .15s, transform .08s;
+  }
+  .btn-apply:active { transform: scale(.985); background: var(--accent-dark); }
+  .btn-apply:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; transform: none; }
   .counter {
     font-variant-numeric: tabular-nums; font-weight: 600; font-size: 17px; color: var(--ink);
     direction: ltr; unicode-bidi: isolate; white-space: nowrap; letter-spacing: .01em;
@@ -185,6 +238,9 @@
     main, .top, .nav { max-width: 560px; margin-inline: auto; }
     .nav { left: 50%; right: auto; width: 100%; transform: translateX(-50%); }
     .stage { border-radius: var(--radius); overflow: hidden; margin-inline: 16px; }
+    .sheet { inset: 0; margin: auto; width: calc(100% - 32px); max-width: 480px; max-height: 80vh; border-radius: 22px; }
+    .sheet-grip { display: none; }
+    .sheet-head { padding-top: 16px; }
   }
 </style>
 </head>
@@ -192,12 +248,11 @@
 
 <header class="top">
   <div class="top-row">
-    <label class="group-pill">
+    <button type="button" class="group-pill" id="groupPill" aria-haspopup="dialog" aria-controls="groupSheet" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       <span id="groupName">כל הגזעים</span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      <select id="groupSelect" aria-label="בחירת קבוצה"></select>
-    </label>
+    </button>
     <div class="counter" id="counter" aria-live="polite"></div>
   </div>
   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
@@ -242,6 +297,25 @@
   </button>
 </nav>
 
+<dialog class="sheet" id="groupSheet" aria-labelledby="sheetTitle">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">בחירת קבוצות</h2>
+    <button type="button" class="sheet-close" id="sheetClose" aria-label="סגירה בלי לשמור">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-tools">
+    <button type="button" class="chip" id="selAll">בחר הכל</button>
+    <button type="button" class="chip" id="selNone">נקה בחירה</button>
+  </div>
+  <ul class="group-list" id="groupList" role="group" aria-labelledby="sheetTitle"></ul>
+  <div class="sheet-foot">
+    <p class="sheet-summary" id="sheetSummary" aria-live="polite"></p>
+    <button type="button" class="btn-apply" id="btnApply">אישור</button>
+  </div>
+</dialog>
+
 <script src="data.js"></script>
 <script>
 (function () {
@@ -253,7 +327,9 @@
 
   const $ = id => document.getElementById(id);
   const el = {
-    select: $('groupSelect'), groupName: $('groupName'), counter: $('counter'), progress: $('progressBar'),
+    pill: $('groupPill'), sheet: $('groupSheet'), groupList: $('groupList'), sheetSummary: $('sheetSummary'),
+    selAll: $('selAll'), selNone: $('selNone'), btnApply: $('btnApply'), sheetClose: $('sheetClose'),
+    groupName: $('groupName'), counter: $('counter'), progress: $('progressBar'),
     gallery: $('gallery'), dots: $('dots'), stage: $('stage'),
     btnReveal: $('btnReveal'), btnRevealText: $('btnRevealText'), card: $('card'),
     eyebrow: $('eyebrow'), nameHe: $('nameHe'), nameEn: $('nameEn'), fields: $('fields'),
@@ -263,34 +339,123 @@
 
   // ---------- state ----------
   const KEY = 'dogs-study-v1';
-  let state = { group: 'all', index: 0 };
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') state = Object.assign(state, s); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const ALL_IDS = groups.map(g => g.id);
+  const countByGroup = {};
+  for (const d of dogs) countByGroup[d.group] = (countByGroup[d.group] || 0) + 1;
 
-  let list = [];        // current filtered list of dogs
+  // state.groups: array of selected group ids (never empty). index: position in the filtered list.
+  let state = { groups: ALL_IDS.slice(), index: 0 };
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && typeof s === 'object') {
+      if (Array.isArray(s.groups)) state.groups = s.groups;
+      else if ('group' in s) state.groups = (s.group === 'all' || s.group == null) ? ALL_IDS.slice() : [s.group]; // previous version: single group ("all" | id)
+      if (Number.isInteger(s.index)) state.index = s.index;
+    }
+  } catch (e) {}
+  state.groups = normalizeGroups(state.groups);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ groups: state.groups, index: state.index })); } catch (e) {} };
+
+  let list = [];        // current filtered list of dogs (union of the selected groups, in deck order)
   let bag = [];         // shuffle bag for "random" (no repeats until every dog was shown)
   let revealed = false;
 
-  // ---------- group select ----------
-  function buildSelect() {
-    const opts = [`<option value="all">כל הגזעים (${dogs.length})</option>`];
-    for (const g of groups) {
-      const n = dogs.filter(d => d.group === g.id).length;
-      opts.push(`<option value="${g.id}">קבוצה ${g.id}: ${escape(g.title)} (${n})</option>`);
-    }
-    el.select.innerHTML = opts.join('');
+  // keep only known ids, de-duplicated, in deck order; empty → all groups
+  function normalizeGroups(ids) {
+    const set = new Set((Array.isArray(ids) ? ids : []).map(Number));
+    const out = ALL_IDS.filter(id => set.has(id));
+    return out.length ? out : ALL_IDS.slice();
   }
+  const breedsIn = ids => ids.reduce((n, id) => n + (countByGroup[id] || 0), 0);
+  const sameGroups = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
   function escape(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  function applyGroup(value, keepIndex) {
-    state.group = value;
-    list = value === 'all' ? dogs.slice() : dogs.filter(d => d.group === Number(value));
+  function selectionLabel(ids) {
+    if (ids.length === ALL_IDS.length) return 'כל הגזעים';
+    if (ids.length === 1) return `קבוצה ${ids[0]}: ${groupById[ids[0]].title}`;
+    const which = ids.length <= 3 ? `קבוצות ${ids.join(', ')}` : `${ids.length} קבוצות`;
+    return `${which} · ${breedsIn(ids)} גזעים`;
+  }
+
+  // apply a (non-empty) selection. keepIndex: trust state.index (init); otherwise stay on the current dog if it's still included
+  function applyGroups(ids, keepIndex) {
+    const prevDog = list[state.index];
+    state.groups = normalizeGroups(ids);
+    const sel = new Set(state.groups);
+    list = dogs.filter(d => sel.has(d.group));
     bag = [];
-    if (!keepIndex || state.index >= list.length || state.index < 0) state.index = 0;
-    el.select.value = value;
-    el.groupName.textContent = value === 'all' ? 'כל הגזעים' : `קבוצה ${value}: ${groupById[Number(value)].title}`;
+    if (keepIndex) {
+      if (!(state.index >= 0 && state.index < list.length)) state.index = 0;
+    } else {
+      const i = prevDog ? list.indexOf(prevDog) : -1;
+      state.index = i >= 0 ? i : 0;
+    }
+    el.groupName.textContent = selectionLabel(state.groups);
+    el.pill.setAttribute('aria-label', `בחירת קבוצות – נבחרו: ${selectionLabel(state.groups)}`);
     render();
   }
+
+  // ---------- group picker (multi-select sheet) ----------
+  function buildPicker() {
+    el.groupList.innerHTML = groups.map(g => `
+      <li><label class="group-opt">
+        <input type="checkbox" value="${g.id}">
+        <span class="g-text"><span class="g-num">קבוצה ${g.id}</span><span class="g-title">${escape(g.title)}</span></span>
+        <span class="g-count" aria-label="${countByGroup[g.id] || 0} גזעים">${countByGroup[g.id] || 0}</span>
+      </label></li>`).join('');
+  }
+  const boxes = () => [...el.groupList.querySelectorAll('input[type=checkbox]')];
+  const draftIds = () => boxes().filter(b => b.checked).map(b => Number(b.value));
+
+  function updatePicker() {
+    const ids = draftIds();
+    const n = ids.length;
+    el.selAll.disabled = n === ALL_IDS.length;
+    el.selNone.disabled = n === 0;
+    el.btnApply.disabled = n === 0;
+    el.sheetSummary.classList.toggle('is-empty', n === 0);
+    if (n === 0) el.sheetSummary.textContent = 'יש לבחור לפחות קבוצה אחת';
+    else {
+      const groupsTxt = n === 1 ? 'נבחרה <b>קבוצה אחת</b>' : `נבחרו <b>${n}</b> מתוך ${ALL_IDS.length} קבוצות`;
+      el.sheetSummary.innerHTML = `${groupsTxt} · <b>${breedsIn(ids)}</b> גזעים`;
+    }
+  }
+
+  function openPicker() {
+    const sel = new Set(state.groups);
+    for (const b of boxes()) b.checked = sel.has(Number(b.value));
+    updatePicker();
+    el.pill.setAttribute('aria-expanded', 'true');
+    if (typeof el.sheet.showModal === 'function') el.sheet.showModal(); else el.sheet.setAttribute('open', '');
+    el.groupList.scrollTop = 0;
+    const first = boxes().find(b => b.checked) || boxes()[0];
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closePicker() {
+    if (el.sheet.open) { if (typeof el.sheet.close === 'function') el.sheet.close(); else el.sheet.removeAttribute('open'); }
+    el.pill.setAttribute('aria-expanded', 'false');
+    el.pill.focus({ preventScroll: true });
+  }
+  function confirmPicker() {
+    const ids = draftIds();
+    if (!ids.length) return;                 // empty selection can't be confirmed
+    closePicker();
+    if (!sameGroups(normalizeGroups(ids), state.groups)) applyGroups(ids, false);
+  }
+
+  el.pill.addEventListener('click', openPicker);
+  el.groupList.addEventListener('change', updatePicker);
+  el.selAll.addEventListener('click', () => { boxes().forEach(b => { b.checked = true; }); updatePicker(); });
+  el.selNone.addEventListener('click', () => { boxes().forEach(b => { b.checked = false; }); updatePicker(); });
+  el.btnApply.addEventListener('click', confirmPicker);
+  el.sheetClose.addEventListener('click', closePicker);                       // close without applying
+  el.sheet.addEventListener('cancel', e => { e.preventDefault(); closePicker(); }); // Esc
+  el.sheet.addEventListener('click', e => {                                    // tap on backdrop
+    if (e.target !== el.sheet) return;
+    const r = el.sheet.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closePicker();
+  });
 
   // ---------- render ----------
   function render() {
@@ -355,7 +520,10 @@
       bag = list.map((_, i) => i).filter(i => i !== state.index);
       for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     }
-    state.index = bag.pop();
+    let next = bag.pop();
+    // user may have reached this dog with next/prev — postpone it within the round instead of showing it twice in a row
+    if (next === state.index && bag.length) { bag.unshift(next); next = bag.pop(); }
+    state.index = next;
     render();
   }
 
@@ -364,7 +532,6 @@
   el.btnRandom.addEventListener('click', random);
   el.btnReveal.addEventListener('click', () => setRevealed(!revealed));
   el.btnHide.addEventListener('click', () => { setRevealed(false); el.btnReveal.scrollIntoView({ block: 'nearest' }); });
-  el.select.addEventListener('change', e => applyGroup(e.target.value, false));
 
   // gallery dots follow the scroll position
   el.gallery.addEventListener('scroll', () => {
@@ -376,7 +543,7 @@
 
   // keyboard (RTL: left = next, right = previous)
   document.addEventListener('keydown', e => {
-    if (e.target && e.target.tagName === 'SELECT') return;
+    if (el.sheet.open) return; // picker handles its own keys (Space toggles checkboxes, Esc closes)
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(-1); }
     else if (e.key === ' ' || e.key === 'Enter' && e.target === document.body) { e.preventDefault(); setRevealed(!revealed); }
@@ -384,9 +551,8 @@
   });
 
   // ---------- init ----------
-  buildSelect();
-  const valid = state.group === 'all' || groupById[Number(state.group)];
-  applyGroup(valid ? String(state.group) : 'all', true);
+  buildPicker();
+  applyGroups(state.groups, true);
 })();
 </script>
 </body>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same palette as the web app (index.html :root) -->
+    <color name="app_background">#F5F6F2</color>
+    <color name="app_accent">#2E6B4E</color>
+</resources>

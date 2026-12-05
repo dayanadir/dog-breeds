@@ -6,15 +6,15 @@
 <title>גזעי כלבים · כרטיסיות לימוד</title>
 <meta name="description" content="לימוד ושינון גזעי הכלבים מהמצגת: תמונה, ניחוש, וחשיפת המידע.">
 <meta name="theme-color" content="#F5F6F2">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="גזעי כלבים">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600&display=swap">
+<link rel="preload" href="fonts/heebo-hebrew-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
   :root {
     --bg: #F5F6F2;
@@ -44,6 +44,10 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  /* native app only (class added by native.js): no browser-like selection / long-press callouts */
+  .is-native body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .is-native input { -webkit-user-select: text; user-select: text; }
+  .is-native img { -webkit-user-drag: none; }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   html { -webkit-text-size-adjust: 100%; }
   body {
@@ -341,6 +345,12 @@
   .nav button:active { transform: scale(.97); background: var(--bg); }
   .nav button svg { width: 20px; height: 20px; flex: none; }
   .nav .random { padding: 0 16px; }
+  .nav button span { white-space: nowrap; }
+  @media (max-width: 350px) { /* very narrow phones (iPhone SE 1st gen, folded Galaxy Fold) */
+    .nav { gap: 8px; padding-inline: 8px; }
+    .nav button { font-size: 15px; gap: 5px; }
+    .nav .random { padding: 0 10px; }
+  }
 
   .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
 
@@ -477,10 +487,15 @@
   <button type="button" id="toastAction"></button>
 </div>
 
+<script src="storage.js"></script>
+<script src="native.js"></script>
 <script src="data.js"></script>
 <script>
-(function () {
+// Persistent state lives in AppStorage (localStorage on the web, Capacitor Preferences in the app).
+// It is loaded before the app starts; if anything goes wrong it still starts with localStorage.
+window.AppStorage.init(['dogs-study-v1', 'dogs-custom-groups-v1']).then(function () {
   'use strict';
+  const store = window.AppStorage;
   const DATA = window.DOGS_DATA;
   const groups = DATA.groups;
   const dogs = DATA.dogs;
@@ -525,7 +540,7 @@
   function cleanName(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
   function loadCustoms() {
     let raw = null;
-    try { raw = JSON.parse(localStorage.getItem(CKEY)); } catch (e) {}
+    try { raw = JSON.parse(store.getItem(CKEY)); } catch (e) {}
     const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.groups) ? raw.groups : []);
     const out = [], seen = new Set();
     for (const g of arr) {
@@ -536,7 +551,7 @@
     }
     return out;
   }
-  function saveCustoms() { try { localStorage.setItem(CKEY, JSON.stringify({ version: 1, groups: customs })); } catch (e) {} }
+  function saveCustoms() { store.setItem(CKEY, JSON.stringify({ version: 1, groups: customs })); }
   const customById = id => customs.find(c => c.id === id);
   const isCustomId = id => typeof id === 'string';
   const groupsOfDog = dog => customs.filter(c => c.dogs.includes(dog.id));
@@ -567,7 +582,7 @@
   const ALL_IDS = groups.map(g => g.id);
   let state = { groups: ALL_IDS.slice(), index: 0 };
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const s = JSON.parse(store.getItem(KEY));
     if (s && typeof s === 'object') {
       if (Array.isArray(s.groups)) state.groups = s.groups;
       else if ('group' in s) state.groups = (s.group === 'all' || s.group == null) ? ALL_IDS.slice() : [s.group]; // first version: single group ("all" | id)
@@ -575,7 +590,7 @@
     }
   } catch (e) {}
   state.groups = normalizeGroups(state.groups);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ groups: state.groups, index: state.index })); } catch (e) {} };
+  const save = () => store.setItem(KEY, JSON.stringify({ groups: state.groups, index: state.index }));
 
   let list = [];        // practice pool: union of the selected groups, de-duplicated, in deck order
   let bag = [];         // shuffle bag of dogs for "random" (no repeats until every dog in the pool was shown)
@@ -1099,10 +1114,17 @@
     afterCustomsChange();
   });
 
+  // Android back button (native.js): close the open sheet, then hide revealed info; otherwise let the app go to background
+  window.addEventListener('app:back', e => {
+    if (el.addSheet.open) { closeAddSheet(); e.preventDefault(); }
+    else if (el.sheet.open) { closePicker(); e.preventDefault(); }
+    else if (revealed) { setRevealed(false); e.preventDefault(); }
+  });
+
   // ---------- init ----------
   buildPicker();
   applyGroups(state.groups, true);
-})();
+});
 </script>
 </body>
 </html>

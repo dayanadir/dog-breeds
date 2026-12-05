@@ -1,0 +1,47 @@
+{
+  "name": "dog-breeds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "גזעי כלבים – כרטיסיות לימוד (אתר + אפליקציית iOS/Android עם Capacitor)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "dev:app": "npm run web:build && node scripts/serve.mjs www",
+    "web:build": "node scripts/build-web.mjs",
+    "native:config": "node scripts/configure-native.mjs",
+    "sync": "npm run native:config && npm run web:build && cap sync",
+    "sync:ios": "npm run native:config && npm run web:build && cap sync ios",
+    "sync:android": "npm run native:config && npm run web:build && cap sync android",
+    "open:ios": "cap open ios",
+    "open:android": "cap open android",
+    "run:ios": "npm run sync:ios && cap run ios",
+    "run:android": "npm run sync:android && cap run android",
+    "android:apk:debug": "npm run sync:android && cd android && ./gradlew assembleDebug",
+    "android:apk": "npm run sync:android && cd android && ./gradlew assembleRelease",
+    "android:aab": "npm run sync:android && cd android && ./gradlew bundleRelease",
+    "ios:archive": "npm run sync:ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/ios/App.xcarchive archive",
+    "ios:export": "xcodebuild -exportArchive -archivePath build/ios/App.xcarchive -exportOptionsPlist ios/ExportOptions.plist -exportPath build/ios/export -allowProvisioningUpdates",
+    "version:bump": "node scripts/bump-version.mjs",
+    "assets:render": "python3 scripts/render-assets.py",
+    "assets:generate": "capacitor-assets generate --ios --android --iconBackgroundColor '#2E6B4E' --iconBackgroundColorDark '#2E6B4E' --splashBackgroundColor '#F5F6F2' --splashBackgroundColorDark '#F5F6F2'",
+    "fonts:vendor": "node scripts/vendor-fonts.mjs",
+    "test:web": "python3 tests/run_all.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/ios": "9.1.0",
+    "@capacitor/preferences": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.1.0",
+    "@fontsource/frank-ruhl-libre": "5.3.0",
+    "@fontsource/heebo": "5.3.0"
+  }
+}

@@ -1,0 +1,30 @@
+<!-- App mark: two study flashcards with a friendly dog face and an amber bookmark. 1024×1024, centred at 512,512. -->
+<g id="mark">
+  <!-- back card -->
+  <rect x="262" y="214" width="470" height="596" rx="64" fill="#DDEFD8" transform="rotate(-9 497 512)"/>
+  <!-- front card -->
+  <g transform="rotate(5 527 520)">
+    <rect x="292" y="222" width="470" height="596" rx="64" fill="#FFFFFF"/>
+    <!-- bookmark ribbon (personal groups colour) -->
+    <path d="M642 222 h70 v128 l-35 -26 l-35 26 z" fill="#C9772A"/>
+    <!-- dog face -->
+    <g transform="translate(527 552) scale(1.16)">
+      <!-- ears -->
+      <path d="M-118 -96 C-178 -92 -206 -20 -196 52 C-190 96 -160 108 -138 84 C-118 62 -106 10 -96 -40 Z" fill="#1F4D37"/>
+      <path d="M118 -96 C178 -92 206 -20 196 52 C190 96 160 108 138 84 C118 62 106 10 96 -40 Z" fill="#1F4D37"/>
+      <!-- head -->
+      <path d="M0 -140 C88 -140 132 -86 132 -8 C132 74 78 136 0 136 C-78 136 -132 74 -132 -8 C-132 -86 -88 -140 0 -140 Z" fill="#2E6B4E"/>
+      <!-- muzzle -->
+      <ellipse cx="0" cy="62" rx="74" ry="58" fill="#DDEFD8"/>
+      <!-- nose -->
+      <path d="M-28 30 C-28 18 28 18 28 30 C28 48 10 60 0 60 C-10 60 -28 48 -28 30 Z" fill="#17251D"/>
+      <path d="M0 60 V84" stroke="#17251D" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-24 92 C-12 104 12 104 24 92" stroke="#17251D" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <!-- eyes -->
+      <circle cx="-48" cy="-26" r="15" fill="#FFFFFF"/>
+      <circle cx="48" cy="-26" r="15" fill="#FFFFFF"/>
+      <circle cx="-46" cy="-24" r="9" fill="#17251D"/>
+      <circle cx="50" cy="-24" r="9" fill="#17251D"/>
+    </g>
+  </g>
+</g>

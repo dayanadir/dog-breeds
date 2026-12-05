@@ -1,0 +1,16 @@
+# dependencies & build output (www/ is generated from the repo root by `npm run web:build`)
+node_modules/
+www/
+build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# signing secrets – never commit
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+android/keystore.properties

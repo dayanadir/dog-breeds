@@ -1,0 +1,20 @@
+{
+  "appId": "io.github.dayanadir.dogbreeds",
+  "appName": "גזעי כלבים",
+  "webDir": "www",
+  "backgroundColor": "#F5F6F2",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "insetsHandling": "native"
+    }
+  }
+}
